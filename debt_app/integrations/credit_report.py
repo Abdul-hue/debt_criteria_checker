@@ -1840,30 +1840,86 @@ def _ccj_amount_to_pence(text: str) -> int | None:
         return None
 
 
-def _judgment_identity(record: dict):
-    """What makes two judgment records ONE judgment, or None when the record
-    carries too little to tell.
+# A date in an Experian "Settled:" line ("2023-09-14", "14-09-2023", "14/09/2023").
+_SETTLED_DATE_RE = re.compile(r"\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}")
+# "Type: Judgement - Satisfied Judgement". \b keeps "Unsatisfied" out.
+_SATISFIED_TYPE_RE = re.compile(r"\bsatisfied\b", re.IGNORECASE)
 
-      * a court case number: the number, the amount and the date;
-      * no number: the court, the amount and the date, all three present.
+
+def _experian_settled(settled_raw: str, type_line: str) -> bool | None:
+    """Is an Experian judgment record settled (paid)? None when it does not say.
+
+    ⚠️ "Settled:" CARRIES A DATE WHEN IT IS (2026-11-27, CAT case 439440).
+    Experian prints "Settled: N" for an unpaid judgment and the date it was
+    paid -- "Settled: 2023-09-14" -- for a satisfied one; the type line then
+    reads "Judgement - Satisfied Judgement". Only "Y" counted, so a date read
+    as NOT settled: CAT raised "CCJ (Undeclared) £1,272" as owed and asked for
+    proof of debt on a judgment paid two years before.
+
+    Settled: Y or a date, or "Satisfied" in the type -> True; any other value
+    ("N") -> False; no Settled line and no "Satisfied" -> None (unknown, which
+    CAT keeps as owed rather than hide a judgment on a guess).
+    """
+    if _SATISFIED_TYPE_RE.search(type_line or ""):
+        return True
+    raw = (settled_raw or "").strip()
+    if not raw:
+        return None
+    return raw.upper().startswith("Y") or bool(_SETTLED_DATE_RE.search(raw))
+
+
+def _judgment_day(value) -> str:
+    """A judgment's date as ISO whichever way the report printed it --
+    Experian "13-10-2021", Aryza "2021-10-13" -- else the cleaned text."""
+    text = " ".join(str(value or "").split())
+    m = re.match(r"^(\d{4})-(\d{1,2})-(\d{1,2})\b", text)
+    if m:
+        year, month, day = m.groups()
+    else:
+        m = re.match(r"^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})\b", text)
+        if not m:
+            return text.upper()
+        day, month, year = m.groups()
+    return f"{int(year):04d}-{int(month):02d}-{int(day):02d}"
+
+
+def _same_judgment(a: dict, b: dict) -> bool:
+    """Two judgment records are ONE judgment -- printed twice on one report,
+    or on two reports of different layouts.
+
+    The same amount and the same date, and:
+      * a case number on either: that number is the other's case number OR
+        the other's "court name";
+      * no number on either: the same court.
+    A record without an amount or a date is never the same as anything.
+
+    ⚠️ WHY THE CROSS-CHECK (2026-11-27, CAT case 439440). One £1,272
+    judgment on two reports: Aryza printed case number H8GC2E2H and
+    2021-10-13; Experian printed "Court Name: H8GC2E2H" (the same reference
+    under Experian's label), "Court Order Number: 2302499942" and 13-10-2021.
+    Matched number-to-number with the date as text they were two judgments.
+    Two different numbers at one court are still two.
     """
     def _clean(value):
         return " ".join(str(value or "").split()).upper()
 
-    amount, date_text = record.get("amount_pence"), _clean(record.get("date"))
-    number, court = _clean(record.get("case_number")), _clean(record.get("court_name"))
-    if amount is None or not date_text:
-        return None
-    if number:
-        return ("number", number, amount, date_text)
-    if court:
-        return ("court", court, amount, date_text)
-    return None
+    if not isinstance(a, dict) or not isinstance(b, dict):
+        return False
+    if a.get("amount_pence") is None or a.get("amount_pence") != b.get("amount_pence"):
+        return False
+    day = _judgment_day(a.get("date"))
+    if not day or day != _judgment_day(b.get("date")):
+        return False
+    num_a, num_b = _clean(a.get("case_number")), _clean(b.get("case_number"))
+    court_a, court_b = _clean(a.get("court_name")), _clean(b.get("court_name"))
+    if num_a or num_b:
+        return bool((num_a and num_a in (num_b, court_b)) or (num_b and num_b in (num_a, court_a)))
+    return bool(court_a) and court_a == court_b
 
 
 def unique_judgments(records: list) -> list:
     """The judgment records with the same judgment printed twice kept once,
-    first copy first, in order.
+    first copy first, in order -- and settled if ANY copy is.
 
     ⚠️ WHY (2026-11-19, CAT case 436961). An Experian report printed one CCJ
     three times -- the same case number, date, court and £475, word for word
@@ -1872,20 +1928,23 @@ def unique_judgments(records: list) -> list:
     £3,277 instead of £2,327, and CAT raised two "CCJ (Undeclared) £475"
     debts that do not exist.
 
-    ⚠️ ONLY A PROVEN COPY GOES (`_judgment_identity`): same case number, amount
-    and date; or, with no number, same court, amount and date. Two £475
-    judgments with different numbers are two judgments, and a record too bare
-    to identify is always kept -- dropping a real judgment is worse than a
-    copy left in.
+    ⚠️ ONLY A PROVEN COPY GOES (`_same_judgment`): same amount and date, and
+    the same case number (or one report's number under the other's "court
+    name"); or, with no number, the same court. Two £475 judgments with
+    different numbers are two judgments, and a record too bare to identify is
+    always kept -- dropping a real judgment is worse than a copy left in.
+
+    ⚠️ SETTLED WINS (2026-11-27, case 439440): a judgment, once satisfied,
+    stays satisfied -- a report printed before the payment does not undo it.
+    The kept copy is replaced by a settled copy of itself, never changed in place.
     """
-    seen, out = set(), []
+    out = []
     for record in records or []:
-        identity = _judgment_identity(record)
-        if identity is not None:
-            if identity in seen:
-                continue
-            seen.add(identity)
-        out.append(record)
+        twin = next((n for n, kept in enumerate(out) if _same_judgment(kept, record)), None)
+        if twin is None:
+            out.append(record)
+        elif record.get("settled") is True and out[twin].get("settled") is not True:
+            out[twin] = {**out[twin], "settled": True}
     if len(out) < len(records or []):
         logger.info("[public-info] %d judgment record(s) printed twice dropped (%d kept)",
                     len(records) - len(out), len(out))
@@ -2014,7 +2073,7 @@ def extract_public_information(full_text: str) -> dict:
             after = lines[i + 1: i + 9]
             records.append({
                 "amount_pence": _ccj_amount_to_pence(_field_in(window, "Amount")),
-                "settled": settled_raw.upper().startswith("Y") if settled_raw else None,
+                "settled": _experian_settled(settled_raw, ln),
                 "date": _field_in(window, "Date") or None,
                 "case_number": _field_in(after, "Court Order Number") or None,
                 "court_name": _field_in(after, "Court Name") or None,

@@ -3124,10 +3124,12 @@ def _pod_over_500(c: dict) -> RuleResult:
     if unknown:
         lines.append("It is not known whether proof of debt is held for these debts over £500:")
         lines.extend(_money_lines(unknown))
-    lines.append(
-        "The case can proceed to drafting without these if the overall debt level is evidenced, "
-        "but proof of debt should still be obtained for each."
-    )
+    # ⚠️ NO WORD OF THE DEBT-LEVEL FLEXIBILITY HERE (CAT validation rules,
+    # 2026-11-30): "The internal flexibility regarding outstanding PODs must
+    # not be communicated to advisers as an alternative POD threshold." The
+    # message said the case could proceed to drafting without these if the
+    # overall debt level was evidenced; advisers read it.
+    lines.append("Proof of debt must be obtained for each.")
     return RuleResult(
         rule_id=rule_id, severity="flag", triggered=True,
         message="\n".join(lines),
