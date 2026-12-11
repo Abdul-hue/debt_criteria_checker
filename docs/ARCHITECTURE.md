@@ -209,6 +209,7 @@ Rule functions read **`c`** — the object returned by **`_parse_case` only**. T
 | `vulnerability_claimed` | WATCH-22.1, TIX-06, EVOLVE-03 | From top-level |
 | `mortgage_outstanding` | TIG-15.4, TIG-16, TIG-21.3, WATCH-22.4, EVOLVE-01 | Top-level if set, else **derived** as sum of per-row mortgage amounts (see §6.2) |
 | `mortgage_balance` | `available_equity`, shared with equity rules | Sum per row: `balance` if present, else `outstanding_balance` |
+| `mortgage_balance_unknown` | every equity rule, WATCH-22.2, the council DIV term, per-creditor equity | `true` from CAT when a mortgage exists but cannot be linked to a property (2026-12-10). With a property, the mortgage is **unknown, never £0**: `available_equity` is None and each rule decides only where every possible mortgage gives the same answer (value alone within the limit passes), otherwise reports an incomplete check (info) |
 
 ### 11.2 Document vs implementation — mismatches or simplifications
 

@@ -77,6 +77,7 @@ MANAGED_FIELDS = {
         "conditional_voter", "conditional_voter_min_dividend_pence", "open_banking_access",
         "requires_credit_report", "fraud_claim_risk", "blocked_until_cleared", "blocked_reason",
         "young_account_months", "young_account_min_dividend_pence",
+        "reject_if_total_debt_below", "fail_case_on_debt_checks",
     ],
     "CouncilRule": [
         "status", "min_dividend_pence", "reject_if_employed", "reject_if_unemployed_and_homeowner",

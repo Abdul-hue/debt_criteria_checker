@@ -26,6 +26,7 @@ Creditor representative lookup is done once in assess_case() and passed in.
 # CREDITOR-MAJORITY-SHARE-EXCEEDED  — creditor holds more than X% of total unsecured debt
 # CREDITOR-SECOND-IVA-REJECT        — creditor rejects clients who have had a prior IVA
 # CREDITOR-EQUITY-EXCEEDS-DEBT      — equity at 85% LTV exceeds total unsecured debt (per-creditor)
+# CREDITOR-EQUITY-UNVERIFIED        — creditor rejects on equity, but the property value or its mortgage is not known (flag)
 # CREDITOR-NOT-GRANT-OVERPAYMENT    — creditor only accepts grant overpayment debts
 # CREDITOR-FRAUD-CLAIM-RISK         — fraud claim risk noted; caseworker review required (informational)
 # CREDITOR-RECENT-SPEND-REJECT      — creditor rejects recent spend; matching transaction(s) found within N months
@@ -40,7 +41,7 @@ import math
 import re
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_DOWN, ROUND_HALF_UP
 from typing import Optional
 
 from debt_app.helpers import CREDITOR_ALIAS_MAP, normalise_creditor_name
@@ -802,6 +803,18 @@ def _parse_case(case_json: dict) -> dict:
             mortgage_balance_raw = case_json.get("mortgage_balance", 0)
         mortgage_balance = _parse_amount(mortgage_balance_raw)
 
+    # ⚠️ AN UNKNOWN MORTGAGE (2026-12-10). The case-assessment tool sends
+    # `mortgage_balance_unknown: true` when it cannot reliably link a mortgage
+    # to the client's property: there IS a mortgage, its balance is not known.
+    # It is never £0 and never "no mortgage" -- the balance and any
+    # `mortgage_details` are set aside, `mortgage_balance_known` is False, no
+    # equity is worked out, and every rule that needs the mortgage decides only
+    # what holds whatever it is, else reports it could not be completed.
+    mortgage_unknown = bool(case_json.get("mortgage_balance_unknown")) and bool(has_property)
+    if mortgage_unknown:
+        mortgage_balance = 0.0  # a placeholder: no rule reads it while `mortgage_unknown`
+        mortgage_balance_known = False
+
     # Monthly mortgage payment — distinct from the balance above. Only ever
     # populated from a credit report's mortgage account(s) via
     # _cross_check_property_from_credit_report; there is no Aryza source for
@@ -823,6 +836,8 @@ def _parse_case(case_json: dict) -> dict:
         available_equity = 0.0
     else:
         # has_property is True but property_value is None
+        available_equity = None
+    if mortgage_unknown:
         available_equity = None
 
     # --- Previous IVA ---
@@ -1023,6 +1038,7 @@ def _parse_case(case_json: dict) -> dict:
         "available_equity": available_equity,       # None until property_value added
         "mortgage_balance": mortgage_balance,
         "mortgage_balance_known": mortgage_balance_known,
+        "mortgage_unknown": mortgage_unknown,
         "mortgage_monthly_payment": mortgage_monthly_payment,
         "rent_monthly": rent_monthly,
         # Client
@@ -1832,7 +1848,7 @@ def _tig_15_4(c: dict) -> RuleResult:
     """
     if not c["hmrc_is_creditor"]:
         return _pass("TIG-15.4", "HMRC is not one of the customer's creditors, so this check does not apply.")
-    if c["available_equity"] is None:
+    if c["available_equity"] is None and not c.get("mortgage_unknown"):
         return RuleResult(
             rule_id="TIG-15.4", severity="info", triggered=False,
             message="This check could not be completed because no property value has been entered for the customer.",
@@ -1859,6 +1875,15 @@ def _tig_15_4(c: dict) -> RuleResult:
                     f"The customer's property is valued at £{property_value:,.2f}, which does not exceed the "
                     f"£{c['hmrc_balance']:,.2f} owed to HMRC, so their equity cannot exceed it either.",
                 )
+            if c.get("mortgage_unknown"):
+                return RuleResult(
+                    rule_id="TIG-15.4", severity="info", triggered=False,
+                    message=(
+                        "This check could not be completed because the mortgage on the customer's property "
+                        "could not be identified, so their equity cannot be worked out. Please identify the "
+                        "mortgage balance so HMRC's position can be assessed."
+                    ),
+                )
             return RuleResult(
                 rule_id="TIG-15.4", severity="info", triggered=False,
                 message=(
@@ -1879,7 +1904,17 @@ def _tig_15_4(c: dict) -> RuleResult:
 def _tig_15_5(c: dict) -> RuleResult:
     """TIG-15.5: Bankruptcy return > IVA payments — hard block if bankruptcy yields more."""
     if c["bankruptcy_return"] is None:
-        return _pass("TIG-15.5", "No bankruptcy return figure has been provided for the customer, so this check does not apply.")
+        # ⚠️ NO FIGURE IS AN INCOMPLETE CHECK, NOT A PASS (2026-12-10): the
+        # case-assessment tool withholds it when a property's value or mortgage
+        # cannot be identified.
+        return RuleResult(
+            rule_id="TIG-15.5", severity="info", triggered=False,
+            message=(
+                "This check could not be completed because no bankruptcy return figure was provided "
+                "for the customer -- a property's value or mortgage may not be identified yet. "
+                "Please verify manually."
+            ),
+        )
     br = _parse_amount(c["bankruptcy_return"])
     # EXCEL_CRITERIA_REFERENCE.md — IVA term from case payload, not hardcoded
     iva_return = c["disposable_income"] * c.get("iva_term_months", 60) * 0.75
@@ -2258,13 +2293,12 @@ def _tig_16(c: dict) -> RuleResult:
             )
         pv = _parse_amount(c.get("property_value") or 0)
         if pv <= 0:
-            mb = c.get("mortgage_balance", 0)
             return RuleResult(
                 rule_id="TIG-16",
                 severity="flag",
                 triggered=True,
                 message=(
-                    f"The customer owns a property with a mortgage balance of £{mb:,.2f}, but no valuation is recorded in the system. "
+                    f"The customer owns a property with {_mortgage_phrase(c)}, but no valuation is recorded in the system. "
                     "The equity in the property cannot be worked out until a valuation is provided. "
                     "The caseworker must get a valuation before the case can proceed."
                 ),
@@ -2291,13 +2325,29 @@ def _tig_16(c: dict) -> RuleResult:
     pv = _parse_amount(c.get("property_value", 0))
     # Owns property but no valuation in the system — can't compute equity → flag.
     if pv <= 0:
-        mb = c.get("mortgage_balance", 0)
         return RuleResult(
             rule_id="TIG-16", severity="flag", triggered=True,
             message=(
-                f"The customer owns a property with a mortgage balance of £{mb:,.2f}, but no valuation is recorded in the system. "
+                f"The customer owns a property with {_mortgage_phrase(c)}, but no valuation is recorded in the system. "
                 "The equity cannot be worked out until a valuation is provided, so the caseworker must get one before this can be assessed."
             )
+        )
+
+    if c.get("mortgage_unknown"):
+        liabilities = c["total_debt"]
+        if pv <= liabilities:
+            return _pass(
+                "TIG-16",
+                f"The customer's property is valued at £{pv:,.2f}, which does not exceed their total debt of "
+                f"£{liabilities:,.2f}, so their equity cannot exceed it either, whatever the mortgage.",
+            )
+        return RuleResult(
+            rule_id="TIG-16", severity="flag", triggered=True,
+            message=(
+                f"The customer owns a property valued at £{pv:,.2f}, but the mortgage on it could not be "
+                "identified, so the equity cannot be worked out. The caseworker must identify the mortgage "
+                "balance before this can be assessed."
+            ),
         )
 
     equity = pv - c["mortgage_balance"]
@@ -2607,6 +2657,15 @@ def _tig_21_3(c: dict) -> RuleResult:
         return _pass("TIG-21.3", "The customer does not own a property.")
 
     if c["available_equity"] is None:
+        if c.get("mortgage_unknown"):
+            if pv <= c["link_balance"]:
+                return _pass("TIG-21.3", "The customer's property value does not exceed the Link Financial "
+                                         "balance, so their equity cannot either, whatever the mortgage.")
+            return RuleResult(
+                rule_id="TIG-21.3", severity="info", triggered=False,
+                message="This check could not be completed because the mortgage on the customer's property "
+                        "could not be identified.",
+            )
         return RuleResult(
             rule_id="TIG-21.3", severity="info", triggered=False,
             message="This check could not be completed because the property value was not provided.",
@@ -3290,14 +3349,35 @@ def _council_div_required_di(c: dict, council_positions: list, fee: Decimal = CO
     # COUNCIL-DIVIDEND-BELOW-MIN flag (an estimate without the fee) for it.
     c["_council_div_rule_applied"] = True
 
-    term = 72 if _watch_22_2_has_mortgage(c) else 60
-    required = (((total_debt * div) + fee) / term).quantize(_PENNY, rounding=ROUND_HALF_UP)
     actual = Decimal(str(c.get("monthly_di") or 0)).quantize(_PENNY, rounding=ROUND_HALF_UP)
+    # ⚠️ AN UNKNOWN MORTGAGE IS NOT "NO MORTGAGE" (2026-12-10): the term is
+    # decided only where both give the same answer; between them, incomplete.
+    term_unknown = _mortgage_term_unknown(c)
+    if term_unknown:
+        req = {t: (((total_debt * div) + fee) / t).quantize(_PENNY, rounding=ROUND_HALF_UP) for t in (60, 72)}
+        if req[72] <= actual < req[60]:
+            return RuleResult(
+                rule_id=rule_id, severity="info", triggered=False,
+                message=(
+                    "This check could not be completed because the client's mortgage could not be identified: "
+                    f"with a mortgage (72-month term) the council's required DI is £{req[72]:,.2f}, without one "
+                    f"(60-month term) £{req[60]:,.2f}, and the actual DI of £{actual:,.2f} falls between them. "
+                    "Please verify manually."
+                ),
+                threshold=float(req[60]), actual_value=float(actual),
+            )
+        term = 60 if actual >= req[60] else 72
+    else:
+        term = 72 if _watch_22_2_has_mortgage(c) else 60
+    required = (((total_debt * div) + fee) / term).quantize(_PENNY, rounding=ROUND_HALF_UP)
     council = div_cr.get("original_name") or div_cr["name"]
     working = (
         f"((£{total_debt:,.2f} debt x {div.normalize():f} DIV) + £{fee:,.2f}) ÷ {term} months = £{required:,.2f}. "
         f"DIV of {(div * 100).normalize():f}% from {council} ({div_source}); "
-        f"{term}-month term because the client {'has' if term == 72 else 'has no'} mortgage."
+        + (f"{term}-month term shown; the 60- and 72-month terms give the same answer, so the client's "
+           "unidentified mortgage does not change it."
+           if term_unknown else
+           f"{term}-month term because the client {'has' if term == 72 else 'has no'} mortgage.")
     )
     if actual >= required:
         return _pass(
@@ -3367,6 +3447,19 @@ WATCH_22_2_THRESHOLD_MORTGAGE = 72.0     # 6 years — client has a mortgage
 WATCH_22_2_THRESHOLD_NO_MORTGAGE = 60.0  # 5 years — no mortgage
 
 
+def _mortgage_term_unknown(c: dict) -> bool:
+    """Whether the client has a mortgage cannot be told (2026-12-10): the case
+    says its mortgage is unknown, and no monthly mortgage payment shows one."""
+    return bool(c.get("mortgage_unknown")) and not _parse_amount(c.get("mortgage_monthly_payment") or 0) > 0
+
+
+def _mortgage_phrase(c: dict) -> str:
+    """The mortgage as a message names it: its balance, or that it is unknown."""
+    if c.get("mortgage_unknown"):
+        return "a mortgage whose balance could not be identified"
+    return f"a mortgage balance of £{c.get('mortgage_balance', 0):,.2f}"
+
+
 def _watch_22_2_has_mortgage(c: dict) -> bool:
     """A mortgage counts only on an owned property — a bare mortgage_balance can
     come from a secured creditor typed as 'mortgage' (e.g. HP) in Aryza."""
@@ -3387,6 +3480,33 @@ def _watch_22_2(c: dict) -> RuleResult:
         return _pass("WATCH-22.2", "No total debt recorded — rule not applicable.")
     if di <= 0:
         return _pass("WATCH-22.2", "Disposable income is zero or negative — cannot calculate payoff duration.")
+
+    # ⚠️ AN UNKNOWN MORTGAGE IS NOT "NO MORTGAGE" (2026-12-10): decided only
+    # where the 5- and 6-year thresholds agree; between them, incomplete.
+    if _mortgage_term_unknown(c):
+        months = total_debt / (di * WATCH_22_2_DI_FACTOR)
+        if months <= WATCH_22_2_THRESHOLD_NO_MORTGAGE:
+            return RuleResult(
+                rule_id="WATCH-22.2", severity="hard_block", triggered=True,
+                message=(
+                    f"WATCH-22.2 breached: total debt / (disposable income x {WATCH_22_2_DI_FACTOR}) = {months:.1f} months, "
+                    f"which is at or below both payoff thresholds (60 and 72 months) -- the client's mortgage "
+                    f"could not be identified, but the answer is the same either way. WATCH is expected to reject the IVA."
+                ),
+                threshold=WATCH_22_2_THRESHOLD_NO_MORTGAGE, actual_value=months,
+            )
+        if months > WATCH_22_2_THRESHOLD_MORTGAGE:
+            return _pass("WATCH-22.2", f"Total debt / (DI x {WATCH_22_2_DI_FACTOR}) = {months:.1f} months — exceeds both "
+                                       "thresholds (60 and 72 months), so whether the client has a mortgage does not matter.")
+        return RuleResult(
+            rule_id="WATCH-22.2", severity="info", triggered=False,
+            message=(
+                f"This check could not be completed: total debt / (DI x {WATCH_22_2_DI_FACTOR}) = {months:.1f} months, "
+                "which breaches the 6-year threshold (client has a mortgage) but not the 5-year one (no mortgage), "
+                "and the client's mortgage could not be identified. Please verify manually."
+            ),
+            actual_value=months,
+        )
 
     if _watch_22_2_has_mortgage(c):
         threshold, term = WATCH_22_2_THRESHOLD_MORTGAGE, "6-year"
@@ -3412,7 +3532,15 @@ def _watch_22_2(c: dict) -> RuleResult:
 def _watch_22_3(c: dict) -> RuleResult:
     """WATCH-22.3: Bankruptcy return > IVA return — hard block if bankruptcy yields more."""
     if c["bankruptcy_return"] is None:
-        return _pass("WATCH-22.3", "Bankruptcy return not provided — rule not applicable.")
+        # ⚠️ NO FIGURE IS AN INCOMPLETE CHECK, NOT A PASS (2026-12-10), as TIG-15.5.
+        return RuleResult(
+            rule_id="WATCH-22.3", severity="info", triggered=False,
+            message=(
+                "This check could not be completed because no bankruptcy return figure was provided "
+                "for the customer -- a property's value or mortgage may not be identified yet. "
+                "Please verify manually."
+            ),
+        )
     br = _parse_amount(c["bankruptcy_return"])
     # EXCEL_CRITERIA_REFERENCE.md — IVA term from case payload, not hardcoded
     iva_return = c["disposable_income"] * c.get("iva_term_months", 60) * 0.75
@@ -3441,6 +3569,14 @@ def _watch_22_4(c: dict) -> RuleResult:
         return RuleResult(
             rule_id="WATCH-22.4", severity="info", triggered=False,
             message="This check could not be completed because the property value was not provided. Please verify manually.",
+        )
+    if c.get("mortgage_unknown"):
+        most = _parse_amount(property_value) * 0.85
+        if most <= c["total_debt"]:
+            return _pass("WATCH-22.4", f"Even with no mortgage, equity at 85% LTV (£{most:,.2f}) does not exceed total debt.")
+        return RuleResult(
+            rule_id="WATCH-22.4", severity="info", triggered=False,
+            message="This check could not be completed because the mortgage on the customer's property could not be identified. Please verify manually.",
         )
     pv = _parse_amount(property_value)
     equity_at_85 = (pv * 0.85) - c["mortgage_balance"]
@@ -4084,6 +4220,14 @@ def _evolve_01(c: dict) -> RuleResult:
             rule_id="EVOLVE-01", severity="info", triggered=False,
             message="This check could not be completed because the property value was not provided. Please verify manually.",
         )
+    if c.get("mortgage_unknown"):
+        most = _parse_amount(property_value) * 0.85
+        if most <= c["total_debt"]:
+            return _pass("EVOLVE-01", f"Even with no mortgage, equity at 85% LTV (£{most:,.2f}) does not exceed total debt.")
+        return RuleResult(
+            rule_id="EVOLVE-01", severity="info", triggered=False,
+            message="This check could not be completed because the mortgage on the customer's property could not be identified. Please verify manually.",
+        )
     # EVOLVE uses 85% LTV
     pv = _parse_amount(property_value)
     equity_at_85 = (pv * 0.85) - c["mortgage_balance"]
@@ -4366,6 +4510,15 @@ def _build_creditor_reason(criteria, cr: dict, case: dict) -> str:
         conditions.append(
             "It will reject if the debt could be repaid within "
             f"{criteria.reject_if_debt_repayable_within_months} months from disposable income."
+        )
+    if criteria.reject_if_total_debt_below is not None:
+        conditions.append(
+            "It will reject if the customer's total debt is under "
+            f"£{criteria.reject_if_total_debt_below:,.2f}."
+        )
+    if criteria.fail_case_on_debt_checks:
+        conditions.append(
+            "If its minimum total debt, repayment term or loan age is not met, the whole case fails."
         )
     if criteria.requires_arrangement_call_before_proposing:
         conditions.append("An arrangement call with this creditor is required before proposing.")
@@ -4874,8 +5027,51 @@ def _check_creditor_individual(case: dict, estimated_dividend_pence: Optional[in
                         f"{name}: loan is {client_loan_age} month(s) old — under the creditor's "
                         f"{criteria.account_age_months}-month minimum"
                     ),
+                    **({"fails_case": True} if criteria.fail_case_on_debt_checks else {}),
                 })
                 reject_level = True
+
+        # General Creditor: minimum total debt (Bamboo, manager 2026-12-10: "DL
+        # must be £9,600 as a minimum"). The client's TOTAL unsecured debt, not
+        # this creditor's balance.
+        min_total_debt = criteria.reject_if_total_debt_below
+        if min_total_debt is not None:
+            _total = Decimal(str(case.get("total_debt") or 0)).quantize(_PENNY, rounding=ROUND_HALF_UP)
+            if _total < min_total_debt:
+                findings.append({
+                    "code": "CREDITOR-MIN-TOTAL-DEBT-REJECT",
+                    "reason": (
+                        f"{name}: total debt is £{_total:,.2f} — under the creditor's "
+                        f"£{min_total_debt:,.2f} minimum"
+                    ),
+                    **({"fails_case": True} if criteria.fail_case_on_debt_checks else {}),
+                })
+                reject_level = True
+
+        # General Creditor: the debt must NOT be repayable inside N months from
+        # DI (Bamboo, 96). Judged here, per creditor, only for a creditor that
+        # fails the case on it; for every other creditor the case-level
+        # DEBT-REPAYABILITY-REJECT flag (_check_debt_repayability) is unchanged.
+        # The manager's worked example sets the limit: DL £12,647 / 96 =
+        # £131.73 (to the penny, rounded down), "so DI will need to be less
+        # than £131.73". DI of 0 or less can never clear the debt: no reject.
+        if criteria.fail_case_on_debt_checks and criteria.reject_if_debt_repayable_within_months:
+            _months = criteria.reject_if_debt_repayable_within_months
+            _total = Decimal(str(case.get("total_debt") or 0)).quantize(_PENNY, rounding=ROUND_HALF_UP)
+            _di = Decimal(str(case.get("monthly_di") or 0)).quantize(_PENNY, rounding=ROUND_HALF_UP)
+            if _total > 0 and _di > 0:
+                _di_limit = (_total / _months).quantize(_PENNY, rounding=ROUND_DOWN)
+                if _di >= _di_limit:
+                    findings.append({
+                        "code": "CREDITOR-REPAYABLE-TOO-SOON-REJECT",
+                        "reason": (
+                            f"{name}: DI of £{_di:,.2f} is not less than £{_di_limit:,.2f} "
+                            f"(total debt £{_total:,.2f} / {_months}), so the debt could be repaid "
+                            f"within {_months} months"
+                        ),
+                        "fails_case": True,
+                    })
+                    reject_level = True
 
         # General Creditor: recent spend rejection
         # Uses _recent_transactions_matching with creditor name and
@@ -4940,7 +5136,23 @@ def _check_creditor_individual(case: dict, estimated_dividend_pence: Optional[in
         # EXCEL_CRITERIA_REFERENCE.md — General Creditor: per-creditor equity block (85% LTV)
         if criteria.reject_if_equity_exceeds_debt and case.get("has_property", False):
             property_value = case["property_value"]
-            if property_value is not None:
+            _pv = _valid_amount(property_value)
+            # ⚠️ NEVER A SILENT SKIP (2026-12-10): with no property value, or a
+            # mortgage that could not be identified (and the value alone could
+            # exceed the debt), the check is flagged unverified -- and so never
+            # reported as "condition satisfied" below.
+            if _pv is None or _pv <= 0 or (case.get("mortgage_unknown") and _pv * 0.85 > case["total_debt"]):
+                findings.append({
+                    "code": "CREDITOR-EQUITY-UNVERIFIED",
+                    "reason": (
+                        f"{name} rejects when equity at 85% LTV exceeds total unsecured debt — "
+                        + ("the mortgage on the client's property could not be identified"
+                           if _pv is not None and _pv > 0 else "no property value is recorded")
+                        + ", so this could not be checked; verify before proposing"
+                    ),
+                    "severity": "flag",
+                })
+            elif not case.get("mortgage_unknown"):
                 available_equity = (_parse_amount(property_value) * 0.85) - case["mortgage_balance"]
                 if available_equity > case["total_debt"]:
                     findings.append({
@@ -5056,7 +5268,7 @@ def _check_creditor_individual(case: dict, estimated_dividend_pence: Optional[in
             ),
             (
                 criteria.reject_if_equity_exceeds_debt,
-                "CREDITOR-EQUITY-EXCEEDS-DEBT", None,
+                "CREDITOR-EQUITY-EXCEEDS-DEBT", "CREDITOR-EQUITY-UNVERIFIED",
                 "CREDITOR-EQUITY-PASS",
                 f"{criteria.creditor_name}: equity does not exceed total debt — condition satisfied."
             ),
@@ -5088,6 +5300,22 @@ def _check_creditor_individual(case: dict, estimated_dividend_pence: Optional[in
                     "reason": f"{criteria.creditor_name}: account age meets the {criteria.account_age_months}-month minimum — condition satisfied.",
                     "severity": "pass"
                 })
+
+        if criteria.reject_if_total_debt_below is not None \
+                and "CREDITOR-MIN-TOTAL-DEBT-REJECT" not in existing_codes:
+            findings.append({
+                "code": "CREDITOR-MIN-TOTAL-DEBT-PASS",
+                "reason": f"{criteria.creditor_name}: total debt meets the £{criteria.reject_if_total_debt_below:,.2f} minimum — condition satisfied.",
+                "severity": "pass"
+            })
+
+        if criteria.fail_case_on_debt_checks and criteria.reject_if_debt_repayable_within_months \
+                and "CREDITOR-REPAYABLE-TOO-SOON-REJECT" not in existing_codes:
+            findings.append({
+                "code": "CREDITOR-REPAYABLE-PASS",
+                "reason": f"{criteria.creditor_name}: the debt cannot be repaid within {criteria.reject_if_debt_repayable_within_months} months from DI — condition satisfied.",
+                "severity": "pass"
+            })
 
         # reject_if_recent_spend_months — only pass if neither reject nor unverified fired
         if criteria.reject_if_recent_spend_months is not None:
@@ -5713,6 +5941,11 @@ def _check_debt_repayability(case: dict) -> list:
         threshold = criteria.reject_if_debt_repayable_within_months
         if threshold is None:
             continue
+        # A creditor that fails the case on its term (Bamboo) is judged per
+        # creditor, as a REJECT and a hard block (_check_creditor_individual);
+        # this flag would only repeat it.
+        if criteria.fail_case_on_debt_checks:
+            continue
 
         if months_to_repay < threshold:
             results.append(RuleResult(
@@ -5993,6 +6226,27 @@ def _equity_age(c: dict) -> RuleResult:
         )
 
     equity = c.get("available_equity")
+    if equity is None and c.get("mortgage_unknown"):
+        most = _valid_amount(c.get("property_value"))
+        total_debt = c.get("total_debt", 0)
+        if most is not None and (most < total_debt or most < EQUITY_CEILING):
+            return _pass(
+                "EQUITY-AGE",
+                f"Even with no mortgage, the client's equity could be at most £{most:,.2f}, which is below "
+                f"the total debt of £{total_debt:,.2f} and/or the £{EQUITY_CEILING:,.2f} ceiling used for "
+                "this check. This means the client is eligible for an IVA on this criterion.",
+            )
+        return RuleResult(
+            rule_id="EQUITY-AGE",
+            severity="info",
+            triggered=True,
+            message=(
+                "The property equity check could not be completed because "
+                + ("the mortgage on the client's property could not be identified. "
+                   if most is not None else "a property valuation was not provided. ")
+                + "This will need to be supplied before the check can be assessed."
+            ),
+        )
     if equity is None:
         return RuleResult(
             rule_id="EQUITY-AGE",
@@ -6896,7 +7150,10 @@ def _cross_check_property_from_credit_report(c: dict, credit_report_data: dict) 
             ),
         ))
 
-    elif cr_mortgage_balance > 0:
+    elif cr_mortgage_balance > 0 and not c.get("mortgage_unknown"):
+        # ⚠️ Not over an UNKNOWN mortgage (2026-12-10): the case says a mortgage
+        # could not be linked to the property; the report's total is not that
+        # link, so it stays unknown rather than read as "the case shows £0".
         # Case 3 — both sources have mortgage data: check for significant disagreement.
         diff = abs(aryza_mortgage_balance - cr_mortgage_balance)
         if diff > 50.0:
@@ -7912,6 +8169,32 @@ def _assess_case_impl(case_json: dict, detected_representatives: Optional[set] =
                     triggered=True,
                     message=f"{_pos['creditor_name']} is expected to block this IVA. Reason: {_finding['reason']}",
                 ))
+    # A creditor whose checks fail the whole case (fail_case_on_debt_checks --
+    # Bamboo, manager 2026-12-10: "If these are not met, autofail"): ONE hard
+    # block per creditor naming every check it failed. Under CREDITOR-BLOCKED,
+    # whose row CAT already has ("A creditor that blocks the IVA outright"), so
+    # CAT raises it with no change. Two debts to the same creditor give the
+    # same message, sent once.
+    _case_fail_messages = []
+    for _pos in _all_creditor_positions:
+        _failed = [f["reason"] for f in _pos.get("findings", []) if f.get("fails_case")]
+        if not _failed:
+            continue
+        # Each reason opens "<name as the case sent it>: " -- dropped, the
+        # message names the creditor once.
+        _why = "; ".join(r.split(": ", 1)[-1] for r in _failed)
+        _message = (
+            f"{_pos['creditor_name']} is a creditor on this case and its criteria are not met, "
+            f"so the case fails. Reason: {_why}."
+        )
+        if _message not in _case_fail_messages:
+            _case_fail_messages.append(_message)
+            hard_blocks.append(RuleResult(
+                rule_id="CREDITOR-BLOCKED",
+                severity="hard_block",
+                triggered=True,
+                message=_message,
+            ))
     council_positions = _check_council_rules(c)
 
     # --- Module 6: special employer, I&E match, repayability, guarantors, conditional voters ---

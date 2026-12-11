@@ -228,6 +228,11 @@ Voting behaviour for ~200+ individual creditors. Key statuses:
 
 **Bamboo Loans**
 - `reject_if_never_made_payment = True` — if client has never made a payment to Bamboo, they will reject
+- Manager 2026-12-10 (migration 0103) — when Bamboo is on the case, **any of these failing fails the whole case** (`fail_case_on_debt_checks = True` → a `CREDITOR-BLOCKED` hard block naming every failed check, and Bamboo votes REJECT):
+  - `reject_if_total_debt_below = 9600` — total unsecured debt must be at least £9,600
+  - `reject_if_debt_repayable_within_months = 96` — DI must be less than total debt / 96, to the penny rounded down (£12,647 / 96 → DI under £131.73). DI of £0 or less never fails it. For Bamboo this replaces the case-level `DEBT-REPAYABILITY-REJECT` flag
+  - `account_age_months = 3` — the loan's credit-report start date must be 3+ months before the assessment date. A loan age that cannot be read is flagged (`CREDITOR-LOAN-AGE-UNVERIFIED`), not failed
+  - Plata Loans (BAMBOO) is not included
 
 **Admiral Loans** (workbook 2026-10-12)
 - `account_age_months = 6` (was 3) — "running cases: 6 months or older"
@@ -243,6 +248,7 @@ Voting behaviour for ~200+ individual creditors. Key statuses:
 
 **HM Revenue & Customs** (property valuation, confirmed 2026-10-12)
 - TIG-15.4 compares available equity at **100%** of the property value (`property_value - mortgage_balance`) with the HMRC balance. A property with a mortgage but no recorded valuation reaches the engine as "value unknown" (not £0), so the rule reports "could not be completed" instead of passing silently (pipeline fix 2026-10-13).
+- **Unknown mortgage and missing figures** (2026-12-10). CAT sends `mortgage_balance_unknown: true` when a property's mortgage cannot be linked; the engine never reads it as £0. TIG-15.4 reports "could not be completed"; TIG-16, TIG-21.3, WATCH-22.4, EVOLVE-01 and EQUITY-AGE pass only when the property value alone is within the limit, otherwise report incomplete; WATCH-22.2 and the council DIV term decide only when both mortgage answers agree. TIG-15.5 and WATCH-22.3 report "could not be completed" (info) when no bankruptcy return figure is sent, instead of passing. The per-creditor equity check (`reject_if_equity_exceeds_debt`) flags `CREDITOR-EQUITY-UNVERIFIED` when the property value is missing, or the mortgage is unknown and the value alone exceeds the limit, instead of skipping.
 - The row's `reject_if_equity_exceeds_debt` flag was the generic per-creditor check at 85% against total unsecured debt. The sheet owner decided (2026-10-13) it is superseded: the HMRC draft switches it off in the same request that switches TIG-15.4 on, and the seeder no longer sets it. Other equity rules that remain: TIG-16 (general flag, non-WPM cases only, not HMRC-specific), WATCH-22.4 and EVOLVE-01 (both being switched off). Aryza sends the name "HMRC". Since 2026-10-13 it is an alias of the "HM Revenue & Customs" row, on the workbook's own evidence (GENERAL CREDITOR row 174 is "HM Revenue & Customs" and its notes call the creditor "HMRC"; the TIG sheet states the HMRC rules under "HMRC"). Those cases now take the row's Will Consider stance and its notes flag instead of resolving as unknown; "HMRC - benefits overpayments" is a separate row and is not matched. TIG-15.x rules match by name and are unaffected.
 
 ### Unconfirmed stance (`status = UNKNOWN`, added 2026-10-13)

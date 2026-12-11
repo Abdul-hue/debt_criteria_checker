@@ -121,7 +121,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -292,19 +306,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -948,7 +949,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -1119,19 +1134,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -1958,7 +1960,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -2129,19 +2145,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -2831,7 +2834,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -3002,19 +3019,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -3814,7 +3818,21 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": false,
@@ -3985,19 +4003,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -4675,7 +4680,21 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": false,
@@ -4846,19 +4865,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -5629,7 +5635,21 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -5787,19 +5807,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -6461,7 +6468,21 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -6619,19 +6640,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -7415,7 +7423,21 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -7651,19 +7673,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -8334,7 +8343,21 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -8570,19 +8593,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -9403,7 +9413,21 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -9613,19 +9637,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -10322,7 +10333,21 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -10532,19 +10557,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -11280,7 +11292,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": 300.0,
       "majority_analysis": {
         "achievable": true,
@@ -11451,19 +11477,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -12101,7 +12114,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": 300.0,
         "majority_analysis": {
           "achievable": true,
@@ -12272,19 +12299,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -13101,7 +13115,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -13272,19 +13300,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -13976,7 +13991,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -14147,19 +14176,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -14928,7 +14944,21 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -15086,19 +15116,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -15756,7 +15773,21 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -15914,19 +15945,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -16681,7 +16699,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -16852,19 +16884,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -17508,7 +17527,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -17679,19 +17712,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -18501,7 +18521,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -18677,19 +18711,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -19388,7 +19409,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -19564,19 +19599,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -20406,7 +20428,34 @@
         }
       ],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        },
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "WATCH-22.3",
+          "severity": "info",
+          "threshold": null,
+          "title": "WATCH-22.3",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -20577,19 +20626,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -21013,19 +21049,6 @@
           "actual_value": null,
           "creditors": [],
           "description": null,
-          "message": "Bankruptcy return not provided \u2014 rule not applicable.",
-          "required_before": "drafting",
-          "rule_id": "WATCH-22.3",
-          "severity": "pass",
-          "threshold": null,
-          "title": "WATCH-22.3",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
           "message": "No property \u2014 WATCH-22.4 not applicable.",
           "required_before": "drafting",
           "rule_id": "WATCH-22.4",
@@ -21387,7 +21410,34 @@
           }
         ],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          },
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "WATCH-22.3",
+            "severity": "info",
+            "threshold": null,
+            "title": "WATCH-22.3",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -21558,19 +21608,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {
@@ -21994,19 +22031,6 @@
             "actual_value": null,
             "creditors": [],
             "description": null,
-            "message": "Bankruptcy return not provided \u2014 rule not applicable.",
-            "required_before": "drafting",
-            "rule_id": "WATCH-22.3",
-            "severity": "pass",
-            "threshold": null,
-            "title": "WATCH-22.3",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
             "message": "No property \u2014 WATCH-22.4 not applicable.",
             "required_before": "drafting",
             "rule_id": "WATCH-22.4",
@@ -22418,7 +22442,21 @@
       ],
       "hard_blocks": [],
       "hmrc_is_creditor": false,
-      "info": [],
+      "info": [
+        {
+          "action": null,
+          "actual_value": null,
+          "creditors": [],
+          "description": null,
+          "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+          "required_before": "drafting",
+          "rule_id": "TIG-15.5",
+          "severity": "info",
+          "threshold": null,
+          "title": "TIG-15.5",
+          "triggered": false
+        }
+      ],
       "lead_gen_disposable_income": null,
       "majority_analysis": {
         "achievable": true,
@@ -22589,19 +22627,6 @@
           "severity": "pass",
           "threshold": null,
           "title": "TIG-15.4",
-          "triggered": false
-        },
-        {
-          "action": null,
-          "actual_value": null,
-          "creditors": [],
-          "description": null,
-          "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-          "required_before": "drafting",
-          "rule_id": "TIG-15.5",
-          "severity": "pass",
-          "threshold": null,
-          "title": "TIG-15.5",
           "triggered": false
         },
         {
@@ -23245,7 +23270,21 @@
         ],
         "hard_blocks": [],
         "hmrc_is_creditor": false,
-        "info": [],
+        "info": [
+          {
+            "action": null,
+            "actual_value": null,
+            "creditors": [],
+            "description": null,
+            "message": "This check could not be completed because no bankruptcy return figure was provided for the customer -- a property's value or mortgage may not be identified yet. Please verify manually.",
+            "required_before": "drafting",
+            "rule_id": "TIG-15.5",
+            "severity": "info",
+            "threshold": null,
+            "title": "TIG-15.5",
+            "triggered": false
+          }
+        ],
         "lead_gen_disposable_income": null,
         "majority_analysis": {
           "achievable": true,
@@ -23416,19 +23455,6 @@
             "severity": "pass",
             "threshold": null,
             "title": "TIG-15.4",
-            "triggered": false
-          },
-          {
-            "action": null,
-            "actual_value": null,
-            "creditors": [],
-            "description": null,
-            "message": "No bankruptcy return figure has been provided for the customer, so this check does not apply.",
-            "required_before": "drafting",
-            "rule_id": "TIG-15.5",
-            "severity": "pass",
-            "threshold": null,
-            "title": "TIG-15.5",
             "triggered": false
           },
           {

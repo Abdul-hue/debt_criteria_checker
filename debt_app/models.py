@@ -105,6 +105,20 @@ class CreditorCriteria(models.Model):
     reject_if_never_made_payment = models.BooleanField(default=False)
     reject_if_ie_doesnt_match_application = models.BooleanField(default=False)
     reject_if_debt_repayable_within_months = models.IntegerField(blank=True, null=True)
+    # Bamboo (manager, 2026-12-10): "DL must be £9,600 as a minimum".
+    reject_if_total_debt_below = models.DecimalField(
+        blank=True, null=True, max_digits=10, decimal_places=2,
+        help_text="Reject if the client's total unsecured debt is below this amount (£).",
+    )
+    # Bamboo (manager, 2026-12-10): "If these are not met, autofail".
+    fail_case_on_debt_checks = models.BooleanField(
+        default=False,
+        help_text=(
+            "Fail the whole case (a CREDITOR-BLOCKED hard block), not just this creditor's vote, "
+            "when its minimum total debt, its repayment term (reject_if_debt_repayable_within_months) "
+            "or its loan age (account_age_months) is not met."
+        ),
+    )
     reject_if_client_still_has_asset = models.BooleanField(default=False)
     reject_if_majority_share_exceeds_pct = models.DecimalField(
         blank=True, decimal_places=2, max_digits=5, null=True

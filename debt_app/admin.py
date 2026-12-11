@@ -31,7 +31,8 @@ class CreditorCriteriaAdmin(admin.ModelAdmin):
                        'young_account_months', 'young_account_min_dividend_pence'),
         }),
         ('Age & Repayability', {
-            'fields': ('account_age_months', 'reject_if_debt_repayable_within_months'),
+            'fields': ('account_age_months', 'reject_if_debt_repayable_within_months',
+                       'reject_if_total_debt_below', 'fail_case_on_debt_checks'),
         }),
         ('Asset & Vehicle', {
             'fields': ('reject_if_client_still_has_asset', 'vehicle_arrears_repossession_months',
